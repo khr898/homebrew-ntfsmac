@@ -122,3 +122,40 @@ setup() {
   [ "$status" -eq 0 ]
 }
 
+
+# khr898/ntfsmac#30: `ntfsmac mount` re-execs itself under sudo from the Cellar, sudo drops
+# NTFSMAC_PREFIX, and the root-mode resolver used to search only /usr/local/ntfsmac. Lays out the
+# tree exactly as `def install` does, from the ntfsmac repo's own cli/, and resolves as root with
+# a sudo-like scrubbed environment. NTFSMAC_SRC points at that repo (default: the sibling checkout).
+@test "root-mode resolver finds anylinuxfs inside the formula's own install tree (#30)" {
+  local src="${NTFSMAC_SRC:-$HOME/Projects/ntfsmac}"
+  [ -r "$src/cli/lib/resolve-vendor-bin.sh" ] || skip "ntfsmac source not found at $src (set NTFSMAC_SRC)"
+
+  local tmp tree
+  tmp="$(cd -P "$(mktemp -d)" && pwd)"
+  tree="$tmp/Cellar/ntfsmac/1.0"
+  mkdir -p "$tree/bin" "$tree/libexec/ntfsmac/commands" "$tree/libexec/ntfsmac/lib"
+  cp "$src"/cli/commands/*.sh "$tree/libexec/ntfsmac/commands/"
+  cp "$src"/cli/lib/*.sh "$tree/libexec/ntfsmac/lib/"
+  printf '#!/bin/sh\n' > "$tree/bin/anylinuxfs"
+  chmod +x "$tree/bin/anylinuxfs"
+
+  # NTFSMAC_PREFIX stands in for "this Mac has no /usr/local/ntfsmac" (that prefix wins when present).
+  run env -i PATH=/usr/bin:/bin HOME="$tmp" NTFSMAC_EFFECTIVE_UID=0 NTFSMAC_PREFIX="$tmp/no-usr-local-ntfsmac" \
+    bash -c "source '$tree/libexec/ntfsmac/lib/resolve-vendor-bin.sh'; resolve_vendor_bin anylinuxfs"
+  rm -rf "$tmp"
+  [ "$status" -eq 0 ]
+  [ "$output" = "$tree/bin/anylinuxfs" ]
+}
+
+@test "formula installs the CLI lib dir (resolver included) next to its commands (#30)" {
+  run grep -c '(libexec/"ntfsmac/lib").install Dir\["cli/lib/\*.sh"\]' "$FORMULA"
+  [ "$status" -eq 0 ]
+  run grep -c '(libexec/"ntfsmac/commands").install Dir\["cli/commands/\*.sh"\]' "$FORMULA"
+  [ "$status" -eq 0 ]
+}
+
+@test "formula test block asserts root-mode resolution is ok (#30)" {
+  run grep -c 'root_resolution":"ok"' "$FORMULA"
+  [ "$status" -eq 0 ]
+}

@@ -32,6 +32,30 @@ brew untap khr898/ntfsmac
 `post_uninstall` also removes `~/.anylinuxfs` (rootfs cache) and
 `~/Library/Logs/anylinuxfs*.log`.
 
+## Local testing
+
+To try an unreleased ntfsmac build through this formula (e.g. a CLI fix before it ships):
+
+1. In a built ntfsmac checkout (`vendor/bin` populated), make the same tarball the release
+   workflow does (`.github/workflows/package-dmg.yml`):
+
+   ```sh
+   cd ~/Projects/ntfsmac
+   mkdir -p dist
+   tar -czf dist/ntfsmac-cli.tar.gz install.sh vendor cli gui/Info.plist build/sources.lock build/lib/lock.sh
+   shasum -a 256 dist/ntfsmac-cli.tar.gz
+   ```
+
+2. In a scratch copy of `Formula/ntfsmac.rb`, point `url` at
+   `file:///Users/<you>/Projects/ntfsmac/dist/ntfsmac-cli.tar.gz` and set `sha256` to the value
+   above. Don't commit that edit.
+3. `brew install --formula ./Formula/ntfsmac.rb`, then `brew test ntfsmac` and a real
+   `ntfsmac mount diskXsY` (no `NTFSMAC_PREFIX` set). `ntfsmac diagnose` should report
+   `root resolution: ok`.
+
+Tests: `bats tests/formula.bats` (set `NTFSMAC_SRC` if the ntfsmac checkout isn't at
+`~/Projects/ntfsmac`).
+
 ## Updating the formula
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -152,5 +152,7 @@ class Ntfsmac < Formula
   test do
     output = shell_output("#{bin}/ntfsmac diagnose --json")
     assert_match(/"healthy":\s*true/, output)
+    # khr898/ntfsmac#30: the root-mode lookup `sudo ntfsmac mount` uses must find anylinuxfs too.
+    assert_match(/"root_resolution":"ok"/, output)
   end
 end
