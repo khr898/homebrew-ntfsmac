@@ -40,7 +40,6 @@ class Ntfsmac < Formula
     libexec.install "vendor/bin/vmproxy"
     libexec.install "vendor/bin/init-rootfs"
     libexec.install "vendor/kernel/Image"
-    libexec.install "vendor/kernel/Image-4K"
     # init-rootfs's own copyLinuxModules() reads modules.squashfs from
     # prefixDir/lib/, not prefixDir/libexec/ — see install.sh for the same fix.
     lib.install "vendor/kernel/modules.squashfs"
