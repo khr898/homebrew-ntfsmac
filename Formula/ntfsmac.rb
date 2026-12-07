@@ -35,7 +35,6 @@ class Ntfsmac < Formula
     end
 
     bin.install "vendor/bin/anylinuxfs"
-    libexec.install "vendor/bin/gvproxy"
     libexec.install "vendor/bin/vmnet-helper"
     libexec.install "vendor/bin/vmproxy"
     libexec.install "vendor/bin/init-rootfs"
@@ -94,7 +93,7 @@ class Ntfsmac < Formula
   end
 
   def post_install
-    quarantined = [bin/"anylinuxfs", libexec/"gvproxy", libexec/"vmnet-helper",
+    quarantined = [bin/"anylinuxfs", libexec/"vmnet-helper",
                    libexec/"vmproxy", libexec/"init-rootfs", bin/"ntfsmac",
                    libexec/"ntfsmac/lib/lock.sh"]
     quarantined.each do |f|
