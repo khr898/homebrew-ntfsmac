@@ -100,36 +100,29 @@ class Ntfsmac < Formula
     SH
   end
 
-  def post_install
-    quarantined = [bin/"anylinuxfs", libexec/"vmnet-helper",
-                   libexec/"vmproxy", libexec/"init-rootfs", bin/"ntfsmac",
-                   libexec/"ntfsmac/lib/lock.sh"]
-    quarantined.each do |f|
-      next unless f.exist?
-
-      quiet_system "xattr", "-d", "com.apple.quarantine", f.to_s
-    end
-
-    # Test/CI skip guard: keeps unit tests fast and deterministic
-    return if ENV["NTFSMAC_SKIP_RUNTIME_INIT"] == "1" || ENV["HOMEBREW_NTFSMAC_SKIP_INIT"] == "1"
-
-    # Start fresh: safely clear stale microVM caches unless an active NFS mount is present
-    if system("/sbin/mount -t nfs 2>/dev/null | /usr/bin/grep -q .")
-      opoo "Active NFS mount detected; skipping microVM cache wipe to prevent corruption."
-    else
-      rm_r Dir["#{Dir.home}/.anylinuxfs/alpine-*"], force: true
-      rm_r Dir["#{Dir.home}/.anylinuxfs/*.preserved-*"], force: true
-    end
+  # Homebrew runs post-install steps sandboxed with a throwaway HOME, so nothing here can (or
+  # should) touch the user's guest or settings: an update's fresh start happens on the first
+  # mount instead (superseded guests and ntfsmac's legacy ~/.anylinuxfs state are cleaned there,
+  # once the bundled guest is verified). Only the quarantine strip on brew's own tree is left.
+  post_install_steps do
+    run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{prefix}}"],
+                          must_succeed: false, print_stderr: false,
+                          writable_paths: ["."], writable_base: :prefix
   end
 
-  # `brew uninstall` removes the Cellar tree + this Formula's own bin/libexec symlinks on its
-  # own (standard Homebrew behavior, no ghost risk there) — but it has no idea about runtime
-  # state anylinuxfs itself creates outside the Cellar (~/.anylinuxfs rootfs cache, per-run
-  # logs). Mirrors cli/commands/uninstall.sh's remove_rootfs_cache/remove_logs (minus prefix
-  # removal, which brew already owns) so a brew-tap uninstall leaves the same zero leftovers
-  # an install.sh uninstall does. Runs unprivileged as the invoking user — never touches
-  # /usr/local/ntfsmac or the GUI's privileged helper, both outside this Formula's own scope.
+  # `brew uninstall` removes the Cellar tree and brew's own links; this removes the state the CLI
+  # creates outside it: its guest + settings and logs (ntfsmac-cli). Older releases kept those in
+  # ~/.anylinuxfs, which a standalone anylinuxfs formula shares, so that is only removed when
+  # anylinuxfs itself is not installed. The GUI app is a separate product (D8): its runtime,
+  # helper and folders are never touched here.
   def post_uninstall
+    rm_r "#{Dir.home}/Library/Application Support/ntfsmac-cli", force: true
+    rm_r "#{Dir.home}/Library/Logs/ntfsmac-cli", force: true
+    return if Formula["anylinuxfs"].any_version_installed?
+
+    rm_r "#{Dir.home}/.anylinuxfs", force: true
+    Dir.glob("#{Dir.home}/Library/Logs/anylinuxfs*.log").each { |f| rm f, force: true }
+  rescue FormulaUnavailableError
     rm_r "#{Dir.home}/.anylinuxfs", force: true
     Dir.glob("#{Dir.home}/Library/Logs/anylinuxfs*.log").each { |f| rm f, force: true }
   end

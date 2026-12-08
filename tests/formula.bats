@@ -32,16 +32,19 @@ setup() {
   [ "$status" -ne 0 ]
 }
 
-@test "formula post-install strips com.apple.quarantine" {
-  run grep -c 'com.apple.quarantine' "$FORMULA"
-  [ "$status" -eq 0 ]
+@test "formula post-install strips com.apple.quarantine from its own install tree" {
+  grep -qF '"-dr", "com.apple.quarantine", "{{prefix}}"' "$FORMULA"
 }
 
-@test "post_uninstall cleans up the rootfs cache and logs brew itself never touches" {
-  run grep -c 'def post_uninstall' "$FORMULA"
-  [ "$status" -eq 0 ]
-  run grep -c '.anylinuxfs' "$FORMULA"
-  [ "$status" -eq 0 ]
+@test "post_uninstall removes the CLI's own folders and only ntfsmac's legacy state (D8)" {
+  grep -q 'def post_uninstall' "$FORMULA"
+  grep -qF 'Library/Application Support/ntfsmac-cli' "$FORMULA"
+  grep -qF 'Library/Logs/ntfsmac-cli' "$FORMULA"
+  # Legacy ~/.anylinuxfs is shared with a standalone anylinuxfs: kept when that formula is installed.
+  grep -qF 'Formula["anylinuxfs"]' "$FORMULA"
+  # Never the GUI's folders or runtime.
+  ! grep -qF 'ntfsmac-app' "$FORMULA"
+  ! grep -qF 'Application Support/com.khr898.ntfsmac' "$FORMULA"
 }
 
 @test "declares the build-only toolchain a source-build install actually needs (xz, llvm/lld)" {
@@ -101,11 +104,10 @@ setup() {
   [ "$status" -eq 0 ]
 }
 
-@test "formula post-install never downloads a guest and cleans stale caches safely (T16c)" {
-  run grep -c 'anylinuxfs").to_s, "init"' "$FORMULA"
-  [ "$status" -ne 0 ]
-  run grep -c 'mount -t nfs' "$FORMULA"
-  [ "$status" -eq 0 ]
+@test "formula post-install is declarative and never downloads a guest (T16c, current Homebrew)" {
+  ! grep -q 'def post_install$' "$FORMULA"
+  grep -q 'post_install_steps do' "$FORMULA"
+  ! grep -q '"init"' "$FORMULA"
 }
 
 @test "formula installs the bundled guest beside the CLI libs, verified against guest.lock (T16c)" {
