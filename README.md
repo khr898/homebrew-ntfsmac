@@ -1,15 +1,21 @@
 # homebrew-ntfsmac
 
 Homebrew tap for [ntfsmac](https://github.com/khr898/ntfsmac) — NTFS read/write on
-Apple Silicon macOS. CLI only; the GUI ships as a separate ad-hoc-signed DMG (never
-a cask — no paid Developer ID, no notarization).
+Apple Silicon macOS. Two separate products: the `ntfsmac` command-line tool (formula) and
+the ntfsmac menu-bar app (cask). Install either or both; they never share files, settings
+or a guest.
 
 ## Install
 
 ```sh
 brew tap khr898/ntfsmac
-brew install ntfsmac
+brew install ntfsmac          # command-line tool
+brew install --cask ntfsmac   # menu-bar app
 ```
+
+The app is ad-hoc signed (no paid Developer ID, no notarization). The cask clears the
+quarantine flag on the installed `ntfsmac.app` so Gatekeeper opens it; it updates itself
+(`auto_updates`), so `brew upgrade` leaves it alone unless you pass `--greedy`.
 
 `Formula/ntfsmac.rb` is a source-build formula (no bottle) pinned to a specific
 `khr898/ntfsmac` commit via `revision:` — every install builds that exact,
@@ -25,12 +31,23 @@ opts into building the moving `main` branch instead, for local dev/testing only.
 ## Uninstall
 
 ```sh
-brew uninstall ntfsmac
+brew uninstall ntfsmac          # command-line tool
+brew uninstall --cask ntfsmac   # menu-bar app
 brew untap khr898/ntfsmac
 ```
 
-`post_uninstall` also removes `~/.anylinuxfs` (rootfs cache) and
-`~/Library/Logs/anylinuxfs*.log`.
+Unmount your drives first; the app's uninstall refuses while a drive is mounted.
+
+- The formula's `post_uninstall` removes the CLI's guest, settings and logs
+  (`~/Library/Application Support/ntfsmac-cli`, `~/Library/Logs/ntfsmac-cli`). Older
+  releases' `~/.anylinuxfs` is removed too, unless the standalone `anylinuxfs` formula is
+  installed (it shares that folder).
+- A plain cask uninstall removes everything the app created: the privileged helper and its
+  authorization rights, the runtime (`/Library/Application Support/com.khr898.ntfsmac`),
+  and the app's guest, settings, logs and preferences
+  (`~/Library/Application Support/ntfsmac-app`, `~/Library/Logs/ntfsmac-app`). Because
+  Homebrew runs the same uninstall during `brew upgrade --greedy` and `brew reinstall`,
+  those reset the app's settings too.
 
 ## Local testing
 
@@ -42,7 +59,7 @@ To try an unreleased ntfsmac build through this formula (e.g. a CLI fix before i
    ```sh
    cd ~/Projects/ntfsmac
    mkdir -p dist
-   tar -czf dist/ntfsmac-cli.tar.gz install.sh vendor cli gui/Info.plist build/sources.lock build/lib/lock.sh
+   tar -czf dist/ntfsmac-cli.tar.gz --exclude 'vendor/guest/ntfsmac-guest-source*' install.sh vendor cli gui/Info.plist build/sources.lock build/lib/lock.sh build/guest.lock
    shasum -a 256 dist/ntfsmac-cli.tar.gz
    ```
 
