@@ -80,7 +80,7 @@ class Ntfsmac < Formula
                                             Flags: --preserve-private-relay, --fs-driver ntfs-3g|ntfs3, --read-only
         unmount [device|mount_point]       Unmount a drive (omit to pick from active mounts)
         diagnose [--json]                  Read-only health check
-        uninstall [--force] [--keep-cache] Remove the CLI, vendored deps, and the GUI helper
+        uninstall [--force] [--keep-cache] Remove the CLI, its guest, settings and logs
         help                               Show this message
 
       'ntfsmac uninstall --help' shows uninstall's flags in detail.
