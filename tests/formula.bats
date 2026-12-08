@@ -89,10 +89,21 @@ setup() {
   else
     brew tap-new khr898/ntfsmac >/dev/null 2>&1
   fi
+  # Put back whatever the installed tap had, so the test never leaves Homebrew's copy modified.
+  local had_formula=0
+  if [[ -f "$tap_dir/Formula/ntfsmac.rb" ]]; then
+    had_formula=1
+    cp "$tap_dir/Formula/ntfsmac.rb" "$BATS_TEST_TMPDIR/ntfsmac.rb.bak"
+  fi
   cp "$FORMULA" "$tap_dir/Formula/ntfsmac.rb"
 
   run brew audit --strict khr898/ntfsmac/ntfsmac
 
+  if [[ $had_formula -eq 1 ]]; then
+    cp "$BATS_TEST_TMPDIR/ntfsmac.rb.bak" "$tap_dir/Formula/ntfsmac.rb"
+  else
+    rm -f "$tap_dir/Formula/ntfsmac.rb"
+  fi
   if [[ $was_tapped -eq 0 ]]; then
     brew untap khr898/ntfsmac >/dev/null 2>&1
   fi
