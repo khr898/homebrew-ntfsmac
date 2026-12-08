@@ -101,13 +101,18 @@ setup() {
   [ "$status" -eq 0 ]
 }
 
-@test "formula post-install sets up microVM runtime and cleans stale caches safely" {
+@test "formula post-install never downloads a guest and cleans stale caches safely (T16c)" {
   run grep -c 'anylinuxfs").to_s, "init"' "$FORMULA"
-  [ "$status" -eq 0 ]
-  run grep -c 'Setting up microVM environment' "$FORMULA"
-  [ "$status" -eq 0 ]
+  [ "$status" -ne 0 ]
   run grep -c 'mount -t nfs' "$FORMULA"
   [ "$status" -eq 0 ]
+}
+
+@test "formula installs the bundled guest beside the CLI libs, verified against guest.lock (T16c)" {
+  grep -qF '(libexec/"ntfsmac/guest").install "vendor/guest/guest.tar.zst"' "$FORMULA"
+  grep -qF '"build/guest.lock"' "$FORMULA"
+  grep -qF 'GUEST_ARCHIVE_SHA256' "$FORMULA"
+  grep -qF 'odie' "$FORMULA"
 }
 
 @test "formula dispatcher provides help and uninstall commands" {

@@ -53,6 +53,15 @@ class Ntfsmac < Formula
     elsif File.exist?("cli/lib/product-info.plist")
       (libexec/"ntfsmac/lib").install "cli/lib/product-info.plist"
     end
+    # T16c: release tarballs carry the guest the first mount unpacks offline. A --HEAD build has
+    # none (build/build-guest.sh needs this Mac's hypervisor) and keeps the network first boot.
+    guest = ["vendor/guest/guest.tar.zst", "build/guest.lock"].map { |f| File.exist?(f) }
+    if guest.any?
+      odie "the bundled guest and build/guest.lock must ship together" unless guest.all?
+      want = File.read("build/guest.lock")[/^GUEST_ARCHIVE_SHA256=(\h{64})$/, 1]
+      odie "the bundled guest does not match build/guest.lock" if want != Digest::SHA256.file("vendor/guest/guest.tar.zst").hexdigest
+      (libexec/"ntfsmac/guest").install "vendor/guest/guest.tar.zst", "build/guest.lock"
+    end
     Dir[libexec/"ntfsmac/commands/*.sh"].each { |f| chmod 0755, f }
     chmod 0755, libexec/"ntfsmac/lib/lock.sh"
 
@@ -110,16 +119,6 @@ class Ntfsmac < Formula
     else
       rm_r Dir["#{Dir.home}/.anylinuxfs/alpine-*"], force: true
       rm_r Dir["#{Dir.home}/.anylinuxfs/*.preserved-*"], force: true
-    end
-
-    # Pre-install Alpine Linux microVM runtime start-to-finish so mount/list are instant
-    if (bin/"anylinuxfs").exist?
-      ohai "Setting up microVM environment and installing Alpine runtime (takes ~1-2 min)..."
-      if system((bin/"anylinuxfs").to_s, "init")
-        ohai "Environment setup complete — Alpine Linux runtime is ready."
-      else
-        opoo "Alpine microVM runtime initialization did not complete. It will be initialized on first mount."
-      end
     end
   end
 
