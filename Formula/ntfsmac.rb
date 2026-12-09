@@ -3,9 +3,8 @@ class Ntfsmac < Formula
   homepage "https://github.com/khr898/ntfsmac"
   # By default, download the prebuilt CLI binaries and scripts packaged in the GitHub release
   # to make installation extremely fast and robust (no local compiler toolchains required).
-  url "https://github.com/khr898/ntfsmac/releases/download/v4.0/ntfsmac-cli-v4.0.241026.tar.gz"
-  version "4.0.241026"
-  sha256 "ec56c7ec4c3bdf43cd81b1d9d0012160b7f87439d1f240fa6ef0c1b49e2e77fa"
+  url "https://github.com/khr898/ntfsmac/releases/download/v5.0.261209/ntfsmac-cli-v5.0.261209.tar.gz"
+  sha256 "1a8e5183cb7fce74849b92b7e75c06aa3457c23c5bfc0622bf4dc3539282a121"
   license "MIT"
 
   # `brew install --HEAD` compiles from the latest main branch source code.
@@ -55,12 +54,12 @@ class Ntfsmac < Formula
     end
     # T16c: release tarballs carry the guest the first mount unpacks offline. A --HEAD build has
     # none (build/build-guest.sh needs this Mac's hypervisor) and keeps the network first boot.
-    guest = ["vendor/guest/guest.tar.zst", "build/guest.lock"].map { |f| File.exist?(f) }
+    guest = ["vendor/guest/guest.tar.xz", "build/guest.lock"].map { |f| File.exist?(f) }
     if guest.any?
       odie "the bundled guest and build/guest.lock must ship together" unless guest.all?
       want = File.read("build/guest.lock")[/^GUEST_ARCHIVE_SHA256=(\h{64})$/, 1]
-      odie "the bundled guest does not match build/guest.lock" if want != Digest::SHA256.file("vendor/guest/guest.tar.zst").hexdigest
-      (libexec/"ntfsmac/guest").install "vendor/guest/guest.tar.zst", "build/guest.lock"
+      odie "the bundled guest does not match build/guest.lock" if want != Digest::SHA256.file("vendor/guest/guest.tar.xz").hexdigest
+      (libexec/"ntfsmac/guest").install "vendor/guest/guest.tar.xz", "build/guest.lock"
     end
     Dir[libexec/"ntfsmac/commands/*.sh"].each { |f| chmod 0755, f }
     chmod 0755, libexec/"ntfsmac/lib/lock.sh"

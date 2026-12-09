@@ -1,8 +1,8 @@
 cask "ntfsmac" do
-  version "4.0.241026"
-  sha256 "9a8fcf303b4fb390c82845ee9babb685a768dececdebfb6602cb10c3307e0f74"
+  version "5.0.261209"
+  sha256 "490afe9ab1144a3d9e6b9b31bbe3f0ec065f1431d9212b2df9a6a995d9f96651"
 
-  url "https://github.com/khr898/ntfsmac/releases/download/v#{version.major_minor}/ntfsmac-gui-v#{version}.dmg"
+  url "https://github.com/khr898/ntfsmac/releases/download/v#{version}/ntfsmac-gui-v#{version}.dmg"
   name "ntfsmac"
   desc "Menu bar app for NTFS read/write on Apple Silicon"
   homepage "https://github.com/khr898/ntfsmac"

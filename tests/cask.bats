@@ -7,7 +7,7 @@ setup() {
 }
 
 @test "cask installs the release DMG's app, pinned by sha256, Apple Silicon and macOS 13+ only" {
-  grep -qF 'url "https://github.com/khr898/ntfsmac/releases/download/v#{version.major_minor}/ntfsmac-gui-v#{version}.dmg"' "$CASK"
+  grep -qF 'url "https://github.com/khr898/ntfsmac/releases/download/v#{version}/ntfsmac-gui-v#{version}.dmg"' "$CASK"
   grep -qE '^  sha256 "[0-9a-f]{64}"$' "$CASK"
   grep -qF 'app "ntfsmac.app"' "$CASK"
   grep -qF 'depends_on arch: :arm64' "$CASK"

@@ -122,7 +122,7 @@ setup() {
 }
 
 @test "formula installs the bundled guest beside the CLI libs, verified against guest.lock (T16c)" {
-  grep -qF '(libexec/"ntfsmac/guest").install "vendor/guest/guest.tar.zst"' "$FORMULA"
+  grep -qF '(libexec/"ntfsmac/guest").install "vendor/guest/guest.tar.xz"' "$FORMULA"
   grep -qF '"build/guest.lock"' "$FORMULA"
   grep -qF 'GUEST_ARCHIVE_SHA256' "$FORMULA"
   grep -qF 'odie' "$FORMULA"
@@ -176,4 +176,9 @@ setup() {
 @test "formula test block asserts root-mode resolution is ok (#30)" {
   run grep -c 'root_resolution":"ok"' "$FORMULA"
   [ "$status" -eq 0 ]
+}
+
+@test "formula takes its version from the release url (an explicit version is redundant to brew audit)" {
+  grep -qE '^  url "https://github.com/khr898/ntfsmac/releases/download/v[0-9]+\.[0-9]+\.[0-9]+/ntfsmac-cli-v[0-9]+\.[0-9]+\.[0-9]+\.tar\.gz"$' "$FORMULA"
+  ! grep -qE '^  version ' "$FORMULA" || false
 }
