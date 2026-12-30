@@ -3,8 +3,8 @@ class Ntfsmac < Formula
   homepage "https://github.com/khr898/ntfsmac"
   # By default, download the prebuilt CLI binaries and scripts packaged in the GitHub release
   # to make installation extremely fast and robust (no local compiler toolchains required).
-  url "https://github.com/khr898/ntfsmac/releases/download/v5.0.261209/ntfsmac-cli-v5.0.261209.tar.gz"
-  sha256 "1a8e5183cb7fce74849b92b7e75c06aa3457c23c5bfc0622bf4dc3539282a121"
+  url "https://github.com/khr898/ntfsmac/releases/download/v5.1.261230/ntfsmac-cli-v5.1.261230.tar.gz"
+  sha256 "3ea81abab19ff87028ac03e4097f53f6473b2e4e5bf62b9f8517ee634d781fb4"
   license "MIT"
 
   # `brew install --HEAD` compiles from the latest main branch source code.

@@ -1,6 +1,6 @@
 cask "ntfsmac" do
-  version "5.0.261209"
-  sha256 "490afe9ab1144a3d9e6b9b31bbe3f0ec065f1431d9212b2df9a6a995d9f96651"
+  version "5.1.261230"
+  sha256 "44bd819b8bd81bfd0e90cd6c72822f475eeddeb5b8dd98f44124610c7ea9c83b"
 
   url "https://github.com/khr898/ntfsmac/releases/download/v#{version}/ntfsmac-gui-v#{version}.dmg"
   name "ntfsmac"
